@@ -100,6 +100,15 @@ ctest --output-on-failure
 rebuildwin.bat      # Windows (from an MSYS2 UCRT64 shell): rm -rf build, cmake + build, ctest
 ```
 
+Run rebuild scripts from the repo root: they `cd build` relative to the caller's
+cwd, so from anywhere else they create a stray `build/` there and fail.
+
+**Run a single test** (Catch2, also registered with ctest; test binary is `build/tests/d2tm_tests`):
+```sh
+ctest -R wrapDegrees --output-on-failure   # from build/, regex on the test name
+./build/tests/d2tm_tests "wrapDegrees*"    # same filter straight from the test binary
+```
+
 CI builds with `-DCMAKE_BUILD_TYPE=RelWithDebInfo` and treats warnings as errors; locally the default
 build type is Debug and warnings are not errors unless you configure with `-DD2TM_WERROR=ON`.
 
