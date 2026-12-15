@@ -103,7 +103,7 @@ order mode is on.
 | Key | Action |
 |-----|--------|
 | TAB + 0–3 (hold) | Switch camera/control to player 0–3 (same as in debug mode, but available without it) |
-| G (tap toggles order mode) | While order mode is on: left click = order an attack/move at the cell, left drag = order the AI to hold the dragged zone (units are kept inside it). G again turns it off |
+| G (tap toggles order mode) | While order mode is on: left click = order an attack/move at the cell, left drag = order the AI to hold the dragged zone (units are kept inside it). The dragged zone is shown live; selection is paused while the mode is on. G again or ESC turns it off |
 
 ---
 

@@ -75,6 +75,7 @@ private:
     void drawTextFps() const;
     void drawTextTime() const;
     void drawGeneralOrderModeIndicator() const;
+    void drawGeneralOrderDragRect() const;
     cGameObjectContext* m_objects = nullptr;
     cInfoContext *m_info = nullptr;
     cGameSettings* m_settings = nullptr;
@@ -121,6 +122,7 @@ private:
     // General of Dune: G held -> the next click/drag on the map is an order for the AI player
     bool m_generalOrderArmed = false;
     int m_generalOrderPressCell = -1;
+    int m_generalOrderDragCell = -1; // where the dragged zone reaches while the button is held
 
     void generalOrderOnMouseEvent(const s_MouseEvent &event);
     void generalOrderOnKeyboardEvent(const cKeyboardEvent &event);

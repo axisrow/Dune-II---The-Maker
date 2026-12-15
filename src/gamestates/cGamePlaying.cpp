@@ -309,6 +309,7 @@ void cGamePlaying::draw() const
         drawTextFps();
     }
     if (m_settings->isGeneralMode() && m_generalOrderArmed) {
+        drawGeneralOrderDragRect();
         drawGeneralOrderModeIndicator();
     }
 
@@ -500,9 +501,39 @@ void cGamePlaying::drawTextFps() const
 // General of Dune: while armed, a battlefield click/drag is an order for the AI player
 void cGamePlaying::drawGeneralOrderModeIndicator() const
 {
-    const std::string text = "Order mode: click = attack, drag = hold a zone (G to exit)";
+    const std::string text = "Order mode: click = attack, drag = zone (selection paused; G or ESC to exit)";
     const int x = (m_settings->getScreenW() - m_textDrawer->getTextLength(text)) / 2;
     m_textDrawer->drawText(x, 8, Color::Yellow, text);
+}
+
+// the zone being dragged is visible before the order is committed
+void cGamePlaying::drawGeneralOrderDragRect() const
+{
+    if (m_generalOrderPressCell < 0 || m_generalOrderDragCell < 0) return;
+
+    const MapGeometry *geometry = m_objects->getMapGeometry();
+    const int width = geometry->getWidth();
+    const int startX = geometry->getCellX(m_generalOrderPressCell);
+    const int startY = geometry->getCellY(m_generalOrderPressCell);
+    const int endX = geometry->getCellX(m_generalOrderDragCell);
+    const int endY = geometry->getCellY(m_generalOrderDragCell);
+
+    const int anchorCell = std::min(startX, endX) + std::min(startY, endY) * width;
+    const int drawX = static_cast<int>(m_mapCamera->getWindowXPosition(geometry->getAbsoluteXPositionFromCell(anchorCell)));
+    const int drawY = static_cast<int>(m_mapCamera->getWindowYPosition(geometry->getAbsoluteYPositionFromCell(anchorCell)));
+    const int cellsWide = std::abs(startX - endX) + 1;
+    const int cellsHigh = std::abs(startY - endY) + 1;
+    const cRectangle rect(drawX, drawY,
+                          static_cast<int>(m_mapCamera->factorZoomLevel(cellsWide * 32)),
+                          static_cast<int>(m_mapCamera->factorZoomLevel(cellsHigh * 32)));
+
+    const cRectangle* battlefield = m_mapViewport;
+    m_sdlDrawer->setClippingFor(battlefield->getX(), battlefield->getY(),
+                                battlefield->getX() + battlefield->getWidth(),
+                                battlefield->getY() + battlefield->getHeight());
+    m_sdlDrawer->renderRectFillColor(rect.getX(), rect.getY(), rect.getWidth(), rect.getHeight(), 0, 128, 255, 50);
+    m_sdlDrawer->renderRectColor(rect, Color{0, 128, 255, 255});
+    m_sdlDrawer->resetClippingFor();
 }
 
 void cGamePlaying::drawTextTime() const
@@ -570,7 +601,14 @@ void cGamePlaying::onKeyDownGamePlaying(const cKeyboardEvent &event)
     }
 
     if (event.isAction(eKeyAction::OPEN_MENU)) {
-        m_stateTransitions->setNextState(eGameState::OPTIONS);
+        // General of Dune: ESC first cancels the armed order mode; otherwise it opens the menu
+        if (m_settings->isGeneralMode() && m_generalOrderArmed) {
+            m_generalOrderArmed = false;
+            m_generalOrderPressCell = -1;
+            m_generalOrderDragCell = -1;
+        } else {
+            m_stateTransitions->setNextState(eGameState::OPTIONS);
+        }
     }
 
     if (event.isAction(eKeyAction::TOGGLE_FPS)) {
@@ -713,9 +751,15 @@ void cGamePlaying::generalOrderOnMouseEvent(const s_MouseEvent &event)
 {
     const int mouseCell = m_controlledPlayer->getGameControlsContext()->getMouseCell();
 
+    if (event.eventType == eMouseEventType::MOUSE_MOVED_TO) {
+        m_generalOrderDragCell = mouseCell;
+        return;
+    }
+
     if (event.eventType == eMouseEventType::MOUSE_LEFT_BUTTON_PRESSED) {
         if (mouseCell > -1) {
             m_generalOrderPressCell = mouseCell;
+            m_generalOrderDragCell = mouseCell;
         }
         return;
     }
@@ -742,6 +786,7 @@ void cGamePlaying::generalOrderOnMouseEvent(const s_MouseEvent &event)
         orders.push(order);
     }
     m_generalOrderPressCell = -1;
+    m_generalOrderDragCell = -1;
 }
 
 void cGamePlaying::generalOrderOnKeyboardEvent(const cKeyboardEvent &event)
@@ -751,6 +796,7 @@ void cGamePlaying::generalOrderOnKeyboardEvent(const cKeyboardEvent &event)
     if (event.isType(eKeyEventType::PRESSED)) {
         m_generalOrderArmed = !m_generalOrderArmed;
         m_generalOrderPressCell = -1;
+        m_generalOrderDragCell = -1;
     }
 }
 
