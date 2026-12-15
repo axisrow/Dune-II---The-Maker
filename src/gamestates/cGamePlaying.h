@@ -74,6 +74,7 @@ public:
 private:
     void drawTextFps() const;
     void drawTextTime() const;
+    void drawGeneralOrderModeIndicator() const;
     cGameObjectContext* m_objects = nullptr;
     cInfoContext *m_info = nullptr;
     cGameSettings* m_settings = nullptr;

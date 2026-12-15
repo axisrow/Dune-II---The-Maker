@@ -96,6 +96,10 @@ Any right click that removes also ends "forever".
 
 ## General of Dune (GeneralMode / `-general`)
 
+The AI plays the side; the human plays along as usual (select units, build, enter
+structures) and can additionally give the AI orders. An on-screen text shows when
+order mode is on.
+
 | Key | Action |
 |-----|--------|
 | TAB + 0–3 (hold) | Switch camera/control to player 0–3 (same as in debug mode, but available without it) |

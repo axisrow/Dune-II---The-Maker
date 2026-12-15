@@ -308,6 +308,9 @@ void cGamePlaying::draw() const
     if (m_settings->shouldDrawFps()) {
         drawTextFps();
     }
+    if (m_settings->isGeneralMode() && m_generalOrderArmed) {
+        drawGeneralOrderModeIndicator();
+    }
 
     drawCombatMouse();
 
@@ -320,12 +323,12 @@ void cGamePlaying::draw() const
 
 void cGamePlaying::onNotifyMouseEvent(const s_MouseEvent &event)
 {
-    // General of Dune: the human does not command units or build; the AI owns the side.
-    // Camera (drag, wheel) and minimap keep working; only cursor position is tracked.
-    const bool generalMode = m_settings->isGeneralMode();
+    // General of Dune: while an order is armed the battlefield click is an order for the AI
+    // player (like CTRL attack mode); everything else plays like the normal game.
+    const bool orderArmed = m_settings->isGeneralMode() && m_generalOrderArmed;
 
     cGameControlsContext *pContext = m_controlledPlayer->getGameControlsContext();
-    if (!generalMode || event.eventType == eMouseEventType::MOUSE_MOVED_TO) {
+    if (!orderArmed || event.eventType == eMouseEventType::MOUSE_MOVED_TO) {
         pContext->onNotifyMouseEvent(event); // must be first because other classes rely on this context
     }
 
@@ -333,10 +336,8 @@ void cGamePlaying::onNotifyMouseEvent(const s_MouseEvent &event)
 
     m_drawManager->getMiniMapDrawer()->onNotifyMouseEvent(event);
 
-    if (generalMode) {
-        if (m_generalOrderArmed) {
-            generalOrderOnMouseEvent(event);
-        }
+    if (orderArmed) {
+        generalOrderOnMouseEvent(event);
         return;
     }
 
@@ -365,7 +366,7 @@ void cGamePlaying::onNotifyKeyboardEvent(const cKeyboardEvent &event)
 
     m_mapCamera->onNotifyKeyboardEvent(event);
     cItemBuilder *pBuilder = m_controlledPlayer->getItemBuilder();
-    if (pBuilder && !m_settings->isGeneralMode()) { // General of Dune: no building via hotkeys
+    if (pBuilder) {
         pBuilder->onNotifyKeyboardEvent(event);
     }
 
@@ -494,6 +495,14 @@ void cGamePlaying::drawCombatMouse() const
 void cGamePlaying::drawTextFps() const
 {
     m_textDrawer->drawText(180,8, Color::Black, std::format("FPS/REST: {}/{}", m_timeManager->getFps(), m_timeManager->getWaitingTime()), false);
+}
+
+// General of Dune: while armed, a battlefield click/drag is an order for the AI player
+void cGamePlaying::drawGeneralOrderModeIndicator() const
+{
+    const std::string text = "Order mode: click = attack, drag = hold a zone (G to exit)";
+    const int x = (m_settings->getScreenW() - m_textDrawer->getTextLength(text)) / 2;
+    m_textDrawer->drawText(x, 8, Color::Yellow, text);
 }
 
 void cGamePlaying::drawTextTime() const
