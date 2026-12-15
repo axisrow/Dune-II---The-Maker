@@ -184,6 +184,7 @@ void GameStateMachine::enterNewState(eGameState newState)
         case eGameState::LOSING:
         case eGameState::WINNING:
         case eGameState::SCORING:
+        case eGameState::MODS:
             newStatePtr = m_creator.getState(newState);
             break;
         default:
