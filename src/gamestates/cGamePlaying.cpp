@@ -35,7 +35,6 @@
 #include "gameobjects/players/cPlayer.h"
 #include "gameobjects/players/cPlayers.h"
 #include "gameobjects/map/MapGeometry.hpp"
-#include "data/SoundPools.h"
 #include "controls/cGameControlsContext.h"
 #include "context/cGameObjectContext.h"
 #include "context/cInfoContext.h"
@@ -786,8 +785,6 @@ void cGamePlaying::generalOrderOnMouseEvent(const s_MouseEvent &event)
         order.zoneEndCell = mouseCell;
         orders.push(order);
     }
-    // the same acknowledgment a unit gives when it is ordered around
-    m_ctx->getAudioContext()->playSound(soundpools::vehicleAcknowledge.pick());
     m_generalOrderPressCell = -1;
     m_generalOrderDragCell = -1;
 }
