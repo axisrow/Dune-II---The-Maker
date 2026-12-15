@@ -80,7 +80,7 @@ cModsState::cModsState(sGameServices* services) :
             .withRenderer(m_sdlDrawer)
             .withTheme(cGuiThemeBuilder().light().build())
             .withKind(GuiRenderKind::TRANSPARENT_WITHOUT_BORDER)
-            .onClick([this]() { selectMod(-1); })
+            .onClick([this]() { selectMod(0); })
             .build();
         if (current == ".") m_selectedRow = row;
         m_buttons.push_back(std::move(button));
@@ -126,10 +126,10 @@ void cModsState::thinkFast() {}
 
 void cModsState::selectMod(int row)
 {
-    // row -1 is the base game; rows above map 1:1 onto m_modNames
+    // row 0 is the base game, rows above map onto m_modNames
     std::string path = ".";
-    if (row >= 0 && row < static_cast<int>(m_modNames.size())) {
-        path = (std::filesystem::path(MODS_DIRECTORY) / m_modNames[row]).string();
+    if (row > 0 && row <= static_cast<int>(m_modNames.size())) {
+        path = (std::filesystem::path(MODS_DIRECTORY) / m_modNames[row - 1]).string();
     }
     m_settings->setRulesDirectory(path);
     m_selectedRow = row;
