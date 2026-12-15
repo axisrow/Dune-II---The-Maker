@@ -548,10 +548,6 @@ void cGamePlaying::onKeyDownGamePlaying(const cKeyboardEvent &event)
         handleDebugPlayerSwitch(event);
     }
 
-    if (m_settings->isGeneralMode()) {
-        generalOrderOnKeyboardEvent(event);
-    }
-
     if (!m_trackedUnitIds.empty() &&
         (event.isAction(eKeyAction::SCROLL_LEFT) || event.isAction(eKeyAction::SCROLL_RIGHT) ||
          event.isAction(eKeyAction::SCROLL_UP)   || event.isAction(eKeyAction::SCROLL_DOWN))) {
@@ -586,6 +582,11 @@ void cGamePlaying::onKeyDownGamePlaying(const cKeyboardEvent &event)
 void cGamePlaying::onKeyPressedGamePlaying(const cKeyboardEvent &event)
 {
     cPlayer* humanPlayer = m_objects->getPlayer(HUMAN);
+
+    // General of Dune: PRESSED fires when the key is released, the right moment to toggle order mode
+    if (m_settings->isGeneralMode()) {
+        generalOrderOnKeyboardEvent(event);
+    }
 
     if (m_settings->isDebugMode() && event.isAction(eKeyAction::DEBUG_TOGGLE_AI_FREEZE)) {
         m_settings->setAiFrozen(!m_settings->isAiFrozen());

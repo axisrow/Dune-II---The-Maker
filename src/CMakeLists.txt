@@ -149,6 +149,7 @@ set(D2TM_SOURCES
     gamestates/cGameState.cpp
     gamestates/cMainMenuState.cpp
     gamestates/cMentatState.cpp
+    gamestates/cModsState.cpp
     gamestates/cNewmapEditorState.cpp
     gamestates/cOptionsState.cpp
     gamestates/cScoringState.cpp

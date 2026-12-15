@@ -42,7 +42,6 @@ public:
     ~cModsState() override;
 
     void thinkFast() override;
-    void think() override {}
     void draw() const override;
 
     void onNotifyMouseEvent(const s_MouseEvent &event) override;
