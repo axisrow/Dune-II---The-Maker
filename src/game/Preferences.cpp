@@ -148,6 +148,9 @@ void readSettings(const cSection &section, InitialGameSettings &settings)
     if (section.hasValue("pauseWhenLosingFocus")) {
         settings.pauseWhenLosingFocus = section.getBoolean("pauseWhenLosingFocus");
     }
+    if (section.hasValue("generalMode")) {
+        settings.generalMode = section.getBoolean("generalMode");
+    }
     if (section.hasValue("fogOfWarEnabled")) {
         settings.fogOfWarEnabled = section.getBoolean("fogOfWarEnabled");
     }
@@ -208,6 +211,7 @@ bool save(const std::filesystem::path &file, const InitialGameSettings &settings
     set(ini, "noAiRest", toText(settings.noAiRest));
     set(ini, "drawUsages", toText(settings.drawUsages));
     set(ini, "pauseWhenLosingFocus", toText(settings.pauseWhenLosingFocus));
+    set(ini, "generalMode", toText(settings.generalMode));
     set(ini, "fogOfWarEnabled", toText(settings.fogOfWarEnabled));
 
     // write to a temporary file first, so a crash while writing cannot leave a half written file

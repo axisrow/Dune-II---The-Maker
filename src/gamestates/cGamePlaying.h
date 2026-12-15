@@ -103,6 +103,7 @@ private:
     void onKeyDownGamePlaying(const cKeyboardEvent &event);
     void onKeyPressedGamePlaying(const cKeyboardEvent &event);
     void onKeyDownDebugMode(const cKeyboardEvent &event);
+    void handleDebugPlayerSwitch(const cKeyboardEvent &event);
     void tryDebugSwitchToPlayer(int playerIndex);
     void onEventEntityDestroyed(const CommonEvent &event);
     void onEventCreateUnit(const DeployUnitEvent &event);

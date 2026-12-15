@@ -33,6 +33,7 @@
 #include "gamestates/cOptionsState.h"
 #include "gamestates/cSelectMissionState.h"
 #include "gamestates/cSetupSkirmishState.h"
+#include "gamestates/cModsState.h"
 #include "game/GameStateTransition.hpp"
 
 #include "context/GameContext.hpp"
@@ -153,6 +154,10 @@ void cCreatorState::createStateFromScratch(eGameState gameState) {
 
         case eGameState::OPTIONS:
             m_states[eGameState::OPTIONS] = std::make_unique<cOptionsState>(m_services, m_stateTransitions->getCurrentState());
+            break;
+
+        case eGameState::MODS:
+            m_states[eGameState::MODS] = std::make_unique<cModsState>(m_services);
             break;
 
         case eGameState::MISSIONSELECT:

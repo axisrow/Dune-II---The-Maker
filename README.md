@@ -136,6 +136,14 @@ set SDL_SOUNDFONTS=C:\path\to\FluidR3_GM.sf2    # Windows
 
 Add the `export` line to your shell profile (`~/.zshrc`, `~/.bashrc`) to make it permanent.
 
+# Mods
+
+A mod is a directory under `mods/` (next to the executable; sources in `resources/mods/`, packaged into `bin/mods/`) holding a
+complete rules set: the rules INI files (`houses.ini`, `units.ini`, `structures.ini`, `bullets.ini`, `terrain.ini`, `specials.ini`,
+`upgrades.ini`, `particles.ini`), optionally `AI.ini` and the `.brn` brain rule files, plus its own `campaign/` and `skirmish/` data.
+Pick one in the main menu under **Mods** — or set `RulesDirectory` in `settings.ini`, or launch with `-game mods/<name>`.
+The choice takes effect on the next game launch (rule tables load at startup).
+
 # Settings
 Game settings live in `settings.ini` (source: `resources/bin/settings.ini`, copied into `bin/`). Most can be
 changed in the in-game options menu, which saves them back. A few of them:

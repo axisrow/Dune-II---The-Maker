@@ -38,6 +38,7 @@ const std::map<std::string, cHandleArgument::Options> cHandleArgument::optionStr
     {"-usages",                 Options::USAGES},
     {"-autopause",              Options::PAUSE_WHEN_LOSING_FOCUS},
     {"-fogofwar",               Options::FOG_OF_WAR},
+    {"-general",                Options::GENERALMODE},
     {"-prefs",                  Options::PREFERENCES},
     {"-network",                Options::NETWORK},
     {"--help",                  Options::HELP},
@@ -135,6 +136,9 @@ int cHandleArgument::handleArguments(int argc, char *argv[], InitialGameSettings
                 break;
             case Options::FOG_OF_WAR:
                 settings->fogOfWarEnabled = true;
+                break;
+            case Options::GENERALMODE:
+                settings->generalMode = true;
                 break;
             case Options::NETWORK:
                 settings->useNetwork = true;

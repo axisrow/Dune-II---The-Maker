@@ -42,6 +42,7 @@ const char *gameStateToString(eGameState state)
         case eGameState::CREDITS: return "CREDITS";
         case eGameState::MISSIONSELECT: return "MISSIONSELECT";
         case eGameState::VIDEO: return "VIDEO";
+        case eGameState::MODS: return "MODS";
             // COUNT is not a valid state for the game, but it is for the iteration.
             // We return a special string. Maybe an out of range error is better ?
         case eGameState::COUNT: return "[Error: GameState::COUNT]";

@@ -38,7 +38,8 @@ enum class eGameState : char {
     CREDITS,               // credits
     MISSIONSELECT,         // mission select
     VIDEO,                 // playing a video
-    COUNT            
+    MODS,                  // mods menu (General of Dune)
+    COUNT
 };
 
 const char *gameStateToString(eGameState state);

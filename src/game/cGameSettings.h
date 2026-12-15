@@ -18,6 +18,7 @@
 #include "include/definitions.h"
 
 #include <optional>
+#include <string>
 
 
 class cGameSettings {
@@ -137,6 +138,15 @@ public:
     bool isCheatMode() const {
         return m_cheatMode;
     }
+    bool isGeneralMode() const {
+        return m_generalMode;
+    }
+    const std::string &getRulesDirectory() const {
+        return m_rulesDirectory;
+    }
+    void setRulesDirectory(const std::string &value) {
+        m_rulesDirectory = value;
+    }
     bool isWindowed() const {
         return m_windowed;
     }
@@ -174,6 +184,8 @@ private:
     bool m_debugMode;
     bool m_aiFrozen = false; // debug mode testing aid
     bool m_cheatMode;
+    bool m_generalMode = false; // General of Dune: player 0 is played by an AI
+    std::string m_rulesDirectory = "."; // where houses.ini, units.ini and the rules .brn files load from
     bool m_windowed;
     //-----------------------
 

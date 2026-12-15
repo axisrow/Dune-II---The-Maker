@@ -319,13 +319,24 @@ void cGamePlaying::draw() const
 
 void cGamePlaying::onNotifyMouseEvent(const s_MouseEvent &event)
 {
-    cGameControlsContext *pContext = m_controlledPlayer->getGameControlsContext();
-    pContext->onNotifyMouseEvent(event); // must be first because other classes rely on this context
+    // General of Dune: the human does not command units or build; the AI owns the side.
+    // Camera (drag, wheel) and minimap keep working; only cursor position is tracked.
+    const bool generalMode = m_settings->isGeneralMode();
 
-    m_controlledPlayer->getSideBar()->onNotifyMouseEvent(event);
+    cGameControlsContext *pContext = m_controlledPlayer->getGameControlsContext();
+    if (!generalMode || event.eventType == eMouseEventType::MOUSE_MOVED_TO) {
+        pContext->onNotifyMouseEvent(event); // must be first because other classes rely on this context
+    }
+
     m_mapCamera->onNotifyMouseEvent(event);
 
     m_drawManager->getMiniMapDrawer()->onNotifyMouseEvent(event);
+
+    if (generalMode) {
+        return;
+    }
+
+    m_controlledPlayer->getSideBar()->onNotifyMouseEvent(event);
     m_drawManager->getOrderDrawer()->onNotify(event);
 
     cItemBuilder *pBuilder = m_controlledPlayer->getItemBuilder();
@@ -350,7 +361,7 @@ void cGamePlaying::onNotifyKeyboardEvent(const cKeyboardEvent &event)
 
     m_mapCamera->onNotifyKeyboardEvent(event);
     cItemBuilder *pBuilder = m_controlledPlayer->getItemBuilder();
-    if (pBuilder) {
+    if (pBuilder && !m_settings->isGeneralMode()) { // General of Dune: no building via hotkeys
         pBuilder->onNotifyKeyboardEvent(event);
     }
 
@@ -517,6 +528,11 @@ void cGamePlaying::onKeyDownGamePlaying(const cKeyboardEvent &event)
                 m_objects->getMap()->clearShroud(mouseCell, 6, HUMAN);
             }
         }
+    }
+
+    // General of Dune: watch another player without the rest of the debug keys
+    if (m_settings->isGeneralMode() && !m_settings->isDebugMode() && event.hasKey(SDL_SCANCODE_TAB)) {
+        handleDebugPlayerSwitch(event);
     }
 
     if (!m_trackedUnitIds.empty() &&
@@ -706,10 +722,8 @@ void cGamePlaying::tryDebugSwitchToPlayer(int playerIndex)
     m_eventEmitter->emit(newEvent);
 }
 
-void cGamePlaying::onKeyDownDebugMode(const cKeyboardEvent &event)
+void cGamePlaying::handleDebugPlayerSwitch(const cKeyboardEvent &event)
 {
-    const cPlayer *humanPlayer = m_objects->getPlayer(HUMAN);
-
     eKeyAction switchAction = eKeyAction::DEBUG_SWITCH_PLAYER_0;
     int switchTarget = -1;
     if (event.isAction(eKeyAction::DEBUG_SWITCH_PLAYER_0)) {
@@ -734,6 +748,13 @@ void cGamePlaying::onKeyDownDebugMode(const cKeyboardEvent &event)
     } else {
         m_lastDebugSwitchAction.reset(); // no switch key held: allow next press
     }
+}
+
+void cGamePlaying::onKeyDownDebugMode(const cKeyboardEvent &event)
+{
+    const cPlayer *humanPlayer = m_objects->getPlayer(HUMAN);
+
+    handleDebugPlayerSwitch(event);
 
     if (event.isAction(eKeyAction::DEBUG_WIN)) {
         m_missionFlow->setWon();

@@ -68,4 +68,9 @@ cp resources/bin/SkirmishRules.brn bin
 echo "13. Copy txt files"
 cp resources/doc/versionhistory.txt bin
 cp resources/doc/controls.txt bin
+echo "14. Copy mods"
+mkdir -p bin/mods
+if [ -d resources/mods ]; then
+  cp -R resources/mods/. bin/mods
+fi
 echo "Done."

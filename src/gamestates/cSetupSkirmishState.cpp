@@ -846,7 +846,8 @@ void cSetupSkirmishState::prepareSkirmishGameToPlayAndTransitionToCombatState(in
         cPlayer* pPlayer = m_objects->getPlayer(p);
 
         // TEAM Logic
-        if (p == HUMAN) {
+        // General of Dune: player 0 is played by an AI too; the human only watches and directs
+        if (p == HUMAN && !m_settings->isGeneralMode()) {
             pPlayer->init(p, nullptr);
         }
         else if (p == AI_CPU5) {

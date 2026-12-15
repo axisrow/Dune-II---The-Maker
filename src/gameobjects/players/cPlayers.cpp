@@ -170,7 +170,8 @@ void cPlayers::initPlayers(bool rememberHouse, cGameSettings* gameSettings, s_Da
         std::unique_ptr<brains::cPlayerBrain> brain;
         bool autoSlabStructures = false;
 
-        if (i > HUMAN && i < AI_CPU5) {
+        // General of Dune: player 0 is played by an AI too; the human only watches and directs
+        if ((i > HUMAN || (i == HUMAN && gameSettings->isGeneralMode())) && i < AI_CPU5) {
             // TODO: playing attribute? (from ai player class?)
             if (!gameSettings->isDisableAI()) {
                 if (maxThinkingAIs > 0) {

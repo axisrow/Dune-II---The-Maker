@@ -94,6 +94,12 @@ Any right click that removes also ends "forever".
 | SHIFT + TAB + F12 | Clear shroud at mouse cell |
 | TAB + 0–3 (hold) | Switch camera/control to player 0–3 |
 
+## General of Dune (GeneralMode / `-general`)
+
+| Key | Action |
+|-----|--------|
+| TAB + 0–3 (hold) | Switch camera/control to player 0–3 (same as in debug mode, but available without it) |
+
 ---
 
 ## Editor State

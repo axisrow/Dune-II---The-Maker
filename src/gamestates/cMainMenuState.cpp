@@ -70,7 +70,7 @@ cMainMenuState::cMainMenuState(sGameServices* services) :
     logoY = (logoHeight/10);
 
     mainMenuWidth = 130;
-    mainMenuHeight = 161 + 22; // 22 = one more button (Introduction), same as heightBetweenButton below
+    mainMenuHeight = 161 + 22 + 22; // 22 = one more button (Introduction), same as heightBetweenButton below; +22 = Mods button
 
     // adjust x and y according to resolution, we can add because the above values
     // assume 640x480 resolution, and logoX/logoY are already taking care of > resolutions
@@ -180,7 +180,7 @@ cMainMenuState::cMainMenuState(sGameServices* services) :
     int optionsY = editorY+heightBetweenButton;
     const cRectangle &options = cRectangle(buttonsX, optionsY, buttonWidth, buttonHeight);
     auto gui_btn_Options = GuiButtonBuilder()
-            .withRect(options)        
+            .withRect(options)
             .withLabel("Options")
             .withTextDrawer(m_textDrawer)
             .withRenderer(m_sdlDrawer)
@@ -190,8 +190,22 @@ cMainMenuState::cMainMenuState(sGameServices* services) :
             .build();
     gui_window->addGuiObject(std::move(gui_btn_Options));
 
+    // MODS
+    int modsY = optionsY+heightBetweenButton;
+    const cRectangle &mods = cRectangle(buttonsX, modsY, buttonWidth, buttonHeight);
+    auto gui_btn_Mods = GuiButtonBuilder()
+            .withRect(mods)
+            .withLabel("Mods")
+            .withTextDrawer(m_textDrawer)
+            .withRenderer(m_sdlDrawer)
+            .withTheme(cGuiThemeBuilder().light().build())
+            .withKind(GuiRenderKind::TRANSPARENT_WITHOUT_BORDER)
+            .onClick([this](){m_stateTransitions->setNextStateWithFade(eGameState::MODS);})
+            .build();
+    gui_window->addGuiObject(std::move(gui_btn_Mods));
+
     // HALL OF FAME
-    int hofY = optionsY+heightBetweenButton;
+    int hofY = modsY+heightBetweenButton;
     const cRectangle &hof = cRectangle(buttonsX, hofY, buttonWidth, buttonHeight);
     auto gui_btn_Hof = GuiButtonBuilder()
             .withRect(hof)        

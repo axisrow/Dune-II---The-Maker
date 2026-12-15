@@ -341,6 +341,7 @@ void cGame::applySettings(std::unique_ptr<InitialGameSettings> gs)
     m_gameSettings->m_disableAI = gs->disableAI;
 
     m_gameSettings->m_oneAi = gs->oneAi;
+    m_gameSettings->m_generalMode = gs->generalMode;
     m_gameSettings->m_disableWormAi = gs->disableWormAi;
 
     m_gameSettings->m_disableReinforcements = gs->disableReinforcements;
@@ -349,6 +350,7 @@ void cGame::applySettings(std::unique_ptr<InitialGameSettings> gs)
     m_gameSettings->m_fogOfWarEnabled = gs->fogOfWarEnabled;
     m_gameSettings->m_playCreditsSound = gs->playCreditsSound;
     m_rulesDirectory = gs->rulesDirectory;
+    m_gameSettings->m_rulesDirectory = gs->rulesDirectory;
 
     // save settings for later use
     m_initialGameSettings = std::move(gs);
@@ -380,13 +382,14 @@ InitialGameSettings cGame::currentSettings() const
     gs.drawUnitDebug = m_gameSettings->m_drawUnitDebug;
     gs.disableAI = m_gameSettings->m_disableAI;
     gs.oneAi = m_gameSettings->m_oneAi;
+    gs.generalMode = m_gameSettings->m_generalMode;
     gs.disableWormAi = m_gameSettings->m_disableWormAi;
     gs.disableReinforcements = m_gameSettings->m_disableReinforcements;
     gs.noAiRest = m_gameSettings->m_noAiRest;
     gs.drawUsages = m_gameSettings->m_drawUsages;
     gs.fogOfWarEnabled = m_gameSettings->m_fogOfWarEnabled;
     gs.pauseWhenLosingFocus = m_pauseWhenLosingFocus;
-    gs.rulesDirectory = m_rulesDirectory;
+    gs.rulesDirectory = m_gameSettings->getRulesDirectory();
     return gs;
 }
 

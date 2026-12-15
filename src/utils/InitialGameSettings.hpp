@@ -49,5 +49,6 @@ struct InitialGameSettings {
     bool fogOfWarEnabled = false;
     bool pauseWhenLosingFocus = false;
     bool useNetwork = false; // listen for commands on a TCP port (see TcpNetworkServer)
+    bool generalMode = false; // General of Dune: player 0 is played by an AI, the human only watches and directs
     std::string rulesDirectory = "."; // directory with the rules INI files (houses.ini, units.ini, ...);
 };
