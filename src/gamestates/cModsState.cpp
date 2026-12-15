@@ -145,10 +145,10 @@ void cModsState::draw() const
     m_textDrawer->drawTextCentered("A mod is a directory under mods/ holding a full rules set.", hintY, Color::White);
     m_textDrawer->drawTextCentered("Your pick takes effect after restarting the game.", hintY + ROW_HEIGHT, Color::White);
 
-    // marker next to the selected row (buttons render their own labels)
+    // marker next to the selected row (buttons render their own labels); +7 centers it on the label
     if (m_selectedRow >= 0) {
         int markerX = (screenW / 2) - 176;
-        m_textDrawer->drawText("*", markerX, m_listY + m_selectedRow * ROW_HEIGHT, Color::Yellow);
+        m_textDrawer->drawText(markerX, m_listY + m_selectedRow * ROW_HEIGHT + 7, Color::Yellow, "*");
     }
 
     if (m_modNames.empty()) {
