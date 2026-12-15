@@ -22,6 +22,7 @@
 #include "drawers/SDLDrawer.hpp"
 #include "drawers/cTextDrawer.h"
 #include "gameobjects/players/cPlayer.h"
+#include "gameobjects/players/GeneralOrders.hpp"
 #include "utils/Graphics.hpp"
 #include "gameobjects/map/cMap.h"
 #include "gameobjects/map/cMapCamera.h"
@@ -286,6 +287,18 @@ void cMapDrawer::drawTerrainCells(bool fogged)
             // Draw more debugging information
             if (m_drawWithoutShroudTiles) {
                 // drawCellAsColoredTile(tileWidth, tileHeight, iCell, fDrawX, fDrawY);
+            }
+
+            // General of Dune: mark the cells of the last orders of the watched player
+            if (m_settings->isGeneralMode() && m_player) {
+                const GeneralOrders &orders = m_player->getGeneralOrders();
+                if (iCell == orders.lastAttackCell) {
+                    m_sdlDrawer->renderRectFillColor(iDrawX, iDrawY, iTileWidth, iTileHeight, 255, 0, 0, 110);
+                } else if (orders.hasDefendZone() && GeneralOrders::withinZone(iCell, orders.defendZoneStartCell,
+                                                                               orders.defendZoneEndCell,
+                                                                               m_mapGeometry->getWidth())) {
+                    m_sdlDrawer->renderRectFillColor(iDrawX, iDrawY, iTileWidth, iTileHeight, 0, 128, 255, 70);
+                }
             }
         }
     }

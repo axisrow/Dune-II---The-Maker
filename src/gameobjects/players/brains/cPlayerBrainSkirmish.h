@@ -257,9 +257,18 @@ private:
 
     void respondToThreat(cUnit *threat, cUnit *victim, int cellOriginOfThreat, int maxUnitsToOrder);
 
+    // General of Dune: act on the orders the human General queued for this player
+    void executeGeneralOrders();
+    void executeAttackOrder(int cell);
+    void executeDefendOrder(int zoneStartCell, int zoneEndCell);
+    void keepDefendZone();
+
     ePlayerBrainSkirmishEconomyState determineEconomyState();
 
     int calculateEconomyScore();
+
+    static constexpr int GENERAL_SQUAD_ID = 1500; // far above the rule-file template squads (from 1000)
+    static constexpr int GENERAL_MAX_UNITS = 8;
 };
 
 }

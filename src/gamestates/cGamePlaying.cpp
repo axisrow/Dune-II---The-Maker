@@ -34,6 +34,7 @@
 #include "managers/cDrawManager.h"
 #include "gameobjects/players/cPlayer.h"
 #include "gameobjects/players/cPlayers.h"
+#include "gameobjects/map/MapGeometry.hpp"
 #include "controls/cGameControlsContext.h"
 #include "context/cGameObjectContext.h"
 #include "context/cInfoContext.h"
@@ -333,6 +334,9 @@ void cGamePlaying::onNotifyMouseEvent(const s_MouseEvent &event)
     m_drawManager->getMiniMapDrawer()->onNotifyMouseEvent(event);
 
     if (generalMode) {
+        if (m_generalOrderArmed) {
+            generalOrderOnMouseEvent(event);
+        }
         return;
     }
 
@@ -535,6 +539,10 @@ void cGamePlaying::onKeyDownGamePlaying(const cKeyboardEvent &event)
         handleDebugPlayerSwitch(event);
     }
 
+    if (m_settings->isGeneralMode()) {
+        generalOrderOnKeyboardEvent(event);
+    }
+
     if (!m_trackedUnitIds.empty() &&
         (event.isAction(eKeyAction::SCROLL_LEFT) || event.isAction(eKeyAction::SCROLL_RIGHT) ||
          event.isAction(eKeyAction::SCROLL_UP)   || event.isAction(eKeyAction::SCROLL_DOWN))) {
@@ -690,8 +698,53 @@ void cGamePlaying::onKeyPressedGamePlaying(const cKeyboardEvent &event)
     }
 }
 
-void cGamePlaying::tryDebugSwitchToPlayer(int playerIndex)
+// General of Dune: G is held, a click orders an attack at the cell, a drag orders a held zone
+void cGamePlaying::generalOrderOnMouseEvent(const s_MouseEvent &event)
 {
+    const int mouseCell = m_controlledPlayer->getGameControlsContext()->getMouseCell();
+
+    if (event.eventType == eMouseEventType::MOUSE_LEFT_BUTTON_PRESSED) {
+        if (mouseCell > -1) {
+            m_generalOrderPressCell = mouseCell;
+        }
+        return;
+    }
+
+    if (event.eventType != eMouseEventType::MOUSE_LEFT_BUTTON_CLICKED) return;
+    if (m_generalOrderPressCell < 0 || mouseCell < 0) return;
+
+    const MapGeometry *geometry = m_objects->getMapGeometry();
+    const int width = geometry->getWidth();
+    const int distance = std::abs(geometry->getCellX(m_generalOrderPressCell) - geometry->getCellX(mouseCell))
+                       + std::abs(geometry->getCellY(m_generalOrderPressCell) - geometry->getCellY(mouseCell));
+
+    GeneralOrders &orders = m_controlledPlayer->getGeneralOrders();
+    if (distance <= 2) {
+        GeneralOrder order;
+        order.type = GeneralOrder::Type::AttackCell;
+        order.cell = mouseCell;
+        orders.push(order);
+    } else {
+        GeneralOrder order;
+        order.type = GeneralOrder::Type::DefendZone;
+        order.zoneStartCell = m_generalOrderPressCell;
+        order.zoneEndCell = mouseCell;
+        orders.push(order);
+    }
+    m_generalOrderPressCell = -1;
+}
+
+void cGamePlaying::generalOrderOnKeyboardEvent(const cKeyboardEvent &event)
+{
+    if (!event.isAction(eKeyAction::GENERAL_ORDER)) return;
+    // there are no key release events; G toggles the order mode, a click leaves it armed for the next order
+    if (event.isType(eKeyEventType::PRESSED)) {
+        m_generalOrderArmed = !m_generalOrderArmed;
+        m_generalOrderPressCell = -1;
+    }
+}
+
+void cGamePlaying::tryDebugSwitchToPlayer(int playerIndex){
     cPlayer *targetPlayer = m_objects->getPlayer(playerIndex);
     if (targetPlayer->getHouse() == houseID::GENERALHOUSE || !targetPlayer->isAlive()) {
         // m_controlledPlayer->addNotification(

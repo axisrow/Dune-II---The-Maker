@@ -51,6 +51,7 @@ enum class eKeyAction {
     OPEN_MENU,
     DEPLOY_UNIT,
     SET_PRIMARY,
+    GENERAL_ORDER, // General of Dune: hold to give an order to the AI player
     // Unit commands
     ATTACK_MODE,
     ADD_TO_SELECTION,

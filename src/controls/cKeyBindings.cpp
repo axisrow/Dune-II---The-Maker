@@ -45,6 +45,7 @@ void cKeyBindings::loadDefaults()
     bind(eKeyAction::CENTER_ON_HOME,      {SDL_SCANCODE_H});
     bind(eKeyAction::CENTER_ON_STRUCTURE, {SDL_SCANCODE_C});
     bind(eKeyAction::ZOOM_RESET,          {SDL_SCANCODE_Z});
+    bind(eKeyAction::GENERAL_ORDER,       {SDL_SCANCODE_G});
     bind(eKeyAction::SAVE_VIEWPORT_BOOKMARK_1, {SDL_SCANCODE_F1}, false, true, false);
     bind(eKeyAction::SAVE_VIEWPORT_BOOKMARK_2, {SDL_SCANCODE_F2}, false, true, false);
     bind(eKeyAction::SAVE_VIEWPORT_BOOKMARK_3, {SDL_SCANCODE_F3}, false, true, false);
@@ -156,6 +157,7 @@ const std::vector<std::pair<std::string, eKeyAction>>& cKeyBindings::getActionTa
         {"CENTER_ON_HOME",            eKeyAction::CENTER_ON_HOME},
         {"CENTER_ON_STRUCTURE",       eKeyAction::CENTER_ON_STRUCTURE},
         {"ZOOM_RESET",                eKeyAction::ZOOM_RESET},
+        {"GENERAL_ORDER",             eKeyAction::GENERAL_ORDER},
         {"SAVE_VIEWPORT_BOOKMARK_1",  eKeyAction::SAVE_VIEWPORT_BOOKMARK_1},
         {"SAVE_VIEWPORT_BOOKMARK_2",  eKeyAction::SAVE_VIEWPORT_BOOKMARK_2},
         {"SAVE_VIEWPORT_BOOKMARK_3",  eKeyAction::SAVE_VIEWPORT_BOOKMARK_3},

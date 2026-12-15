@@ -21,6 +21,7 @@
 #include "controls/mousestates/eMouseStates.h"
 #include "utils/AudioID.hpp"
 #include "definitions.h"
+#include "gameobjects/players/GeneralOrders.hpp"
 #include "gameobjects/structures/StructureID.hpp"
 #include "observers/cScenarioObserver.h"
 #include "gameobjects/players/brains/cPlayerBrain.h"
@@ -114,6 +115,10 @@ public:
     void init(int id, std::unique_ptr<brains::cPlayerBrain> brain);
 
     void setBrain(std::unique_ptr<brains::cPlayerBrain> brain);
+
+    GeneralOrders &getGeneralOrders() {
+        return generalOrders_;
+    }
 
     void setHousesInfo(cHousesInfo* housesInfo) {
         d2tm_assert(housesInfo != nullptr);
@@ -650,6 +655,8 @@ private:
     int focusCell_ = 0;        // this is the cell that will be showed in the game centralized upon map loading
 
     std::unique_ptr<brains::cPlayerBrain> brain_;
+
+    GeneralOrders generalOrders_; // General of Dune: orders the human General queued for this AI player
 
     bool isBrainFrozen() const; // debug mode testing aid
 

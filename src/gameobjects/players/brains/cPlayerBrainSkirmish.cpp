@@ -105,6 +105,7 @@ void cPlayerBrainSkirmish::think()
 {
     thinkUnitsEjectedFromRepair();
     m_TIMER_ai++;
+    executeGeneralOrders();
     // in the end game (no construction yard left) only the code below plays
     if (m_thinkState != ePlayerBrainSkirmishThinkState::PLAYERBRAIN_SKIRMISH_STATE_ENDGAME) {
         m_enemyDetected = m_state == ePlayerBrainState::PLAYERBRAIN_ENEMY_DETECTED;
@@ -136,8 +137,91 @@ void cPlayerBrainSkirmish::think()
     log("think() - FINISHED");
 }
 
-void cPlayerBrainSkirmish::addBuildOrder(s_buildOrder order)
+// General of Dune: one dedicated squad carries out the orders of the human General
+void cPlayerBrainSkirmish::executeGeneralOrders()
 {
+    GeneralOrders &orders = player->getGeneralOrders();
+    while (!orders.empty()) {
+        const GeneralOrder order = orders.pop();
+        if (order.type == GeneralOrder::Type::AttackCell) {
+            executeAttackOrder(order.cell);
+        } else {
+            executeDefendOrder(order.zoneStartCell, order.zoneEndCell);
+        }
+    }
+
+    if (orders.hasDefendZone()) {
+        keepDefendZone();
+    }
+}
+
+void cPlayerBrainSkirmish::executeAttackOrder(int cell)
+{
+    const SquadId generalSquad{GENERAL_SQUAD_ID};
+    m_commander->releaseSquad(generalSquad); // the previous order's units are free again
+
+    // combat units first; whatever the player owns and is idle joins the squad
+    const std::array<unitTypeID, 6> combatTypes = {
+        unitTypeID::TANK, unitTypeID::SIEGETANK, unitTypeID::LAUNCHER,
+        unitTypeID::QUAD, unitTypeID::TROOPERS, unitTypeID::INFANTRY
+    };
+    int assigned = 0;
+    for (const unitTypeID type : combatTypes) {
+        while (assigned < GENERAL_MAX_UNITS && m_commander->assignUnit(generalSquad, type)) {
+            assigned++;
+        }
+    }
+    if (assigned == 0) return;
+
+    m_squads.setTarget(generalSquad, CellId{cell});
+    m_commander->moveSquad(generalSquad);
+    player->getGeneralOrders().lastAttackCell = cell;
+}
+
+void cPlayerBrainSkirmish::executeDefendOrder(int zoneStartCell, int zoneEndCell)
+{
+    GeneralOrders &orders = player->getGeneralOrders();
+    orders.defendZoneStartCell = zoneStartCell;
+    orders.defendZoneEndCell = zoneEndCell;
+
+    const SquadId generalSquad{GENERAL_SQUAD_ID};
+    m_commander->releaseSquad(generalSquad);
+
+    const std::array<unitTypeID, 6> combatTypes = {
+        unitTypeID::TANK, unitTypeID::SIEGETANK, unitTypeID::LAUNCHER,
+        unitTypeID::QUAD, unitTypeID::TROOPERS, unitTypeID::INFANTRY
+    };
+    int assigned = 0;
+    for (const unitTypeID type : combatTypes) {
+        while (assigned < GENERAL_MAX_UNITS && m_commander->assignUnit(generalSquad, type)) {
+            assigned++;
+        }
+    }
+    if (assigned == 0) return;
+
+    const int mapWidth = m_objects->getMapGeometry()->getWidth();
+    const int center = GeneralOrders::zoneCenterCell(zoneStartCell, zoneEndCell, mapWidth);
+    m_squads.setTarget(generalSquad, CellId{center});
+    m_commander->moveSquad(generalSquad);
+}
+
+void cPlayerBrainSkirmish::keepDefendZone()
+{
+    const GeneralOrders &orders = player->getGeneralOrders();
+    const int mapWidth = m_objects->getMapGeometry()->getWidth();
+    const int center = GeneralOrders::zoneCenterCell(orders.defendZoneStartCell, orders.defendZoneEndCell, mapWidth);
+    const SquadId generalSquad{GENERAL_SQUAD_ID};
+
+    for (const UnitId member : m_squads.members(generalSquad)) {
+        cUnit *unit = m_objects->getUnit(std::to_underlying(member));
+        if (!unit->isValid() || !unit->isIdle()) continue;
+        const int cell = unit->getCell();
+        if (GeneralOrders::withinZone(cell, orders.defendZoneStartCell, orders.defendZoneEndCell, mapWidth)) continue;
+        unit->move_to(center); // a defender that wandered off goes back to its zone
+    }
+}
+
+void cPlayerBrainSkirmish::addBuildOrder(s_buildOrder order){
     // check if we can find a similar build order
     if (order.buildType == eBuildType::STRUCTURE) {
         for (auto &buildOrder : m_buildOrders) {

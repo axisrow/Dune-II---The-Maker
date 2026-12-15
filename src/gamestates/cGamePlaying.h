@@ -116,4 +116,11 @@ private:
     int m_lastGroupKeyPressed = 0;
     Uint32 m_lastGroupKeyPressedTick = 0;
     std::optional<eKeyAction> m_lastDebugSwitchAction;
+
+    // General of Dune: G held -> the next click/drag on the map is an order for the AI player
+    bool m_generalOrderArmed = false;
+    int m_generalOrderPressCell = -1;
+
+    void generalOrderOnMouseEvent(const s_MouseEvent &event);
+    void generalOrderOnKeyboardEvent(const cKeyboardEvent &event);
 };
