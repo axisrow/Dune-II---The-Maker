@@ -26,7 +26,6 @@
 #include "game/PreferencesPath.hpp"
 
 
-#include <algorithm>
 #include <string>
 #include <string_view>
 
@@ -72,9 +71,10 @@ int main(int argc, char **argv)
     cGame game;
 
     std::unique_ptr<InitialGameSettings> settings = loadSettingsFromIni("settings.ini");
-    
-    // -prefs: start from the options saved at the end of the previous run, the other arguments still override them
-    if (std::any_of(argv + 1, argv + argc, [](const char *arg) { return std::string_view(arg) == "-prefs"; })) {
+
+    // start from the options saved at the end of the previous run (so a picked mod, music,
+    // resolution etc. persist); the command-line arguments below still override them
+    {
         std::string prefsError;
         const auto prefsFile = PreferencesPath::file(PREFERENCES_FILE);
         if (!prefsFile) {
