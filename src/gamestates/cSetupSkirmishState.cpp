@@ -567,7 +567,8 @@ void cSetupSkirmishState::drawHouse(const s_SkirmishPlayer &sSkirmishPlayer, con
 void cSetupSkirmishState::drawPlayerBrain(const s_SkirmishPlayer &sSkirmishPlayer, const cRectangle &brainRect) const
 {
     if (sSkirmishPlayer.bHuman) {
-        m_textDrawer->drawText(brainRect.getX(), brainRect.getY(), "Human");
+        // General of Dune: the AI plays this side too, the human can still command it directly
+        m_textDrawer->drawText(brainRect.getX(), brainRect.getY(), m_settings->isGeneralMode() ? "Human (AI)" : "Human");
     }
     else {
         Color textColor = getTextColorForRect(sSkirmishPlayer, brainRect);
